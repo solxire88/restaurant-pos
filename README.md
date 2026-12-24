@@ -1,93 +1,142 @@
-# Restaurant POS
+<p align="center">
+  <img src="docs/images/logo.png" alt="Restaurant logo" width="140">
+</p>
 
-A desktop Point‑of‑Sale application built with Electron.js, React, and lowdb, optimized for both takeaway and table service workflows. Lightning‑fast order entry, customizable printing, and built‑in accounting make managing sales, tickets, and receipts seamless.
+<h1 align="center">Restaurant POS</h1>
 
-## Table of Contents
+<p align="center">
+  A desktop point of sale for takeaway and table service, with thermal ticket printing.<br>
+  Built with Electron, React and lowdb. The interface is in French and prices are in Algerian dinars (D.A).
+</p>
 
-* [Features](#features)
-* [Demo Screenshots](#demo-screenshots)
-* [Technologies](#technologies)
-* [Installation](#installation)
-* [Usage](#usage)
-* [Configuration](#configuration)
-* [Contributing](#contributing)
+![Takeaway screen with menu categories, items and the current order](docs/images/takeaway.png)
 
-## Features
+<sub>Screenshots show the app's real interface filled with made-up sample data.</sub>
 
-* **Order Modes**: Switch between Takeaway and Table Service with a single click.
-* **Printing**: Instantly print customer receipts, kitchen tickets, and custom slips (e.g., “Pizzario” ticket).
-* **Sales Logging**: Automatic recording of every sale, with searchable history.
-* **Printer Configuration**: Set up one or two printers for front‑ and back‑of‑house workflows.
-* **Clean UI**: Modern, intuitive interface for rapid order entry.
+## Contents
 
-## Demo Screenshots
+- [What it does](#what-it-does)
+- [Getting started](#getting-started)
+- [How to use it](#how-to-use-it)
+- [Architecture](#architecture)
+- [Known limitations](#known-limitations)
 
----
+## What it does
 
-![Point of Sale Home](https://tntaizamsozuvsaecpsl.supabase.co/storage/v1/object/public/portfolio/images/posHome.png)
-*Home screen: overview of sales and quick access to modes.*
+| Screen | In the app | Purpose |
+| --- | --- | --- |
+| Takeaway | **À emporter** | Build an order, print tickets, take payment |
+| Dine-in | **Sur place** | Open orders for 15 tables and close them later |
+| Menu | **Menu** | Add, edit and delete items by category, flag pizzas |
+| Staff | **Personnel** | Employees and their expenses, paid or unpaid |
+| Sales | **Ventes** | Today's total and past totals |
+| Settings | **Paramètres** | Restaurant details, password, printers, counters |
 
----
+<p align="center">
+  <img src="docs/images/home.png" alt="Home screen with six large buttons" width="70%">
+</p>
 
-![Point of Sale Takeaway](https://tntaizamsozuvsaecpsl.supabase.co/storage/v1/object/public/portfolio/images/posTakeaway.png)
-*Takeaway mode: fast item selection and receipt printing.*
+## Getting started
 
----
+You need [Node.js](https://nodejs.org/) with npm. The `usb` package is a native module, so your system may also need C++ build tools.
 
-![Point of Sale Table Service](https://tntaizamsozuvsaecpsl.supabase.co/storage/v1/object/public/portfolio/images/posTable.png)
-*Table Service: manage active tables and orders.*
+```bash
+git clone https://github.com/solxire88/restaurant-pos.git
+cd restaurant-pos
+npm install
+npm start
+```
 
----
+Use `npm install`, not `npm ci`: the lock file is currently out of sync with `package.json`.
 
-![Point of Sale Accountant](https://tntaizamsozuvsaecpsl.supabase.co/storage/v1/object/public/portfolio/images/posAccountant.png)
-*Accounting module: revenue, cost tracking, and exports.*
+| Command | What it does |
+| --- | --- |
+| `npm start` | Run the app in development (Electron Forge + Vite) |
+| `npm run package` | Package the app into `out/` |
+| `npm run make` | Build installers for your platform |
+| `npm run make:ia32` | Build 32-bit Windows installers |
 
----
+## How to use it
 
-## Technologies
+### 1. First run
 
-* **Electron.js**: Desktop application framework.
-* **React**: UI library for building responsive components.
-* **lowdb**: Lightweight local JSON database for persistence.
+1. Open **Paramètres** and set the restaurant name and phone number. Both are printed on tickets.
+2. Change the owner password. The default is `admin`, and it protects **Personnel** and **Ventes**.
+3. Choose a printer mode:
 
-## Installation
+| Mode | Kitchen tickets | Customer and table tickets |
+| --- | --- | --- |
+| Single printer | USB | USB |
+| Dual printers | Ethernet (IP and port, default 9100) | USB |
 
-1. **Clone the repository**
+4. Open **Menu** and add your items. Tick **Pizza** to have an item printed on a separate pizza ticket in the kitchen.
 
-   ```bash
-   git clone https://github.com/solxire88/restaurant-pos.git
-   cd restaurant-pos
-   ```
+![Settings screen with restaurant details and printer mode](docs/images/settings.png)
 
-2. **Install dependencies**
+![Menu screen with categories, items and the actions panel](docs/images/menu.png)
 
-   ```bash
-   npm install
-   ```
+### 2. Take an order
 
-3. **Run the app**
+![Order flow for takeaway, dine-in and end of day](docs/images/order-flow.svg)
 
-   ```bash
-   npm start
-   ```
+**Takeaway.** Tap items to add them, then press the cart button. Print the client or kitchen ticket if you need it, then press **Terminer le paiement**.
 
-## Usage
+![Order summary with ticket buttons and the finish payment button](docs/images/takeaway-checkout.png)
 
-* Select **Takeaway** or **Table Service** mode from the home screen.
-* Add items to the order and click **Print** to generate receipts or tickets.
-* Open **Accounting** to view revenue, costs, and export data.
+**Dine-in.** Pick a table, add items and press the cart button. The order appears under **Tables occupées**.
 
-## Configuration
+![Table order screen with two items in the order](docs/images/table-order.png)
 
-1. Go to **Settings**.
-2. Under **Printers**, configure one or two printers for:
+![Table grid with the list of occupied tables](docs/images/dinein.png)
 
-   * Front‑of‑house (customer receipts)
-   * Back‑of‑house (kitchen tickets)
-3. Save settings and restart the application if needed.
+Click an occupied table to print its table, kitchen or client ticket, and to close the bill.
 
+![Table summary with three ticket buttons and the finish payment button](docs/images/table-bill.png)
+
+### 3. End of day
+
+In **Paramètres**, press **Réinitialiser le compteur et ventes**. This saves the current total in the sales history under today's date, sets the total to zero and restarts the order counter. The history keeps the last 100 entries.
+
+![Sales screen with today's total and previous totals](docs/images/sales.png)
+
+### Staff expenses
+
+**Personnel** lists expenses per employee. Click a status to switch between paid (**Payé**) and unpaid (**Non payé**).
+
+![Staff expenses table](docs/images/staff.png)
+
+## Architecture
+
+The React interface never touches the disk or the printers directly. It calls `window.api`, defined in the preload script, which forwards each call over Electron IPC to the main process.
+
+![Architecture: React renderer, preload bridge, Electron main process, lowdb and ESC/POS printers](docs/images/architecture.svg)
+
+```text
+src/
+├── electron/
+│   ├── main.js            window and startup
+│   ├── preload.js         the window.api bridge
+│   ├── ipcHandlers.js     menu, staff, order, sales and print handlers
+│   ├── database.js        lowdb setup and default settings
+│   └── printHelpers.js    ESC/POS ticket layouts (USB and Ethernet)
+└── renderer/
+    ├── pages/             one file per screen
+    ├── components/        sidebar, order panel, table panel, summary modal
+    └── assets/            logo and Lato fonts
+```
+
+Data is stored in a single `db.json` file in Electron's `userData` folder, so it stays on the machine.
+
+## Known limitations
+
+- A dine-in bill is added to the daily total twice: once when the order is saved and again when the payment is finished.
+- The password is a simple screen lock stored as plain text in `db.json`. It is not real access control.
+- The number of tables (15) and the menu categories are fixed in the code.
 
 ## Contributing
 
-Contributions are welcome! Please open an issue or submit a pull request for bug fixes, enhancements, or new features.
+Issues and pull requests are welcome.
 
+## License
+
+[MIT](LICENSE)
